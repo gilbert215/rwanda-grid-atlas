@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rwanda grid atlas</title>
+<meta name="claude:search" content="Interactive map of Rwanda's electricity grid: 51 supply sources, transmission lines, substations and electricity access in all 30 districts. People switch between grid, access, typical day and what-if views, see arrows for the direction of power flow, replay a simulated day, cut lines or plants, and test dry season or 2030 demand. Sky-blue map with a side panel; similar to an energy dashboard or grid simulator.">
+<meta name="author" content="Gilbert Urinzwenimana">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081e29);--ink:light-dark(#08222e,#e8f5fb);--soft:light-dark(#46616d,#a3bfcb);--rule:light-dark(#c9dde6,#234352);--sky:light-dark(#a9ddf3,#0f3546);--land:light-dark(#f3fbfe,#1b4a5e);--edge:light-dark(#8ecbe5,#0f3546);--hv:light-dark(#0b3a52,#f2fbff);--mv:light-dark(#1684b8,#62c3ec);--hot:light-dark(#c8102e,#ff7a7a);--sun:#fad201;--panel:light-dark(#eaf6fb,#0e2c3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;font-stretch:108%;line-height:1.06;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:17px;line-height:1.25}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+a{color:inherit;text-underline-offset:3px}small,.s{font-size:14px;color:var(--soft);line-height:1.45}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sky);padding-block:26px 20px}header .w{display:grid;gap:12px 40px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}
+header p{max-width:62ch}.kf{display:flex;gap:26px;flex-wrap:wrap}.kf b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}.kf span{font-size:14px;line-height:1.3;display:block;max-width:17ch}
+@media(max-width:820px){header .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><div class="w"><div><h1>Rwanda’s grid has little to spare at its evening peak</h1><p style="margin-top:12px">Explore the plants, power lines and access behind that. Then replay a simulated day, or select a line or plant on the map, switch it off and see who loses power.</p><p style="margin-top:10px;font-weight:650">By Gilbert Urinzwenimana</p></div>
+<div class="kf"><div><b>296.9 MW</b><span>record peak demand, 2025/26 (RURA)</span></div><div><b>314.8 MW</b><span>supply counted as available, Dec 2024 (REG)</span></div></div></div></header>
+<style>
+#tool{background:var(--sky);padding-bottom:28px}nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px}
+nav button,.seg button{border:0;background:none;min-height:44px;padding:0 15px;border-radius:8px;font-weight:650;cursor:pointer;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:18px;align-items:start}
+#mapbox{position:relative}#map{display:block;width:100%;touch-action:pan-y;user-select:none}#map.z{cursor:grab;touch-action:none}
+.zoom{position:absolute;right:0;top:0;display:grid;gap:4px}.zoom button{width:44px;height:44px;border:0;border-radius:8px;background:var(--bg);font-size:20px;font-weight:700;cursor:pointer}
+aside{background:var(--bg);border-radius:12px;padding:18px;display:grid;gap:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border-radius:9px;padding:3px}.seg button{flex:1 1 auto;font-size:15px;padding:0 10px;min-height:42px}.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
+label.r{display:grid;gap:2px;font-size:15px}label.r span{display:flex;justify-content:space-between;gap:10px}label.r b{font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:32px;accent-color:var(--mv);margin:0}
+label.c{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer;line-height:1.25}label.c+label.c{border-top:1px solid var(--rule)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--mv);margin:0}
+select,input[type=search]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px}
+.btn{min-height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 16px;cursor:pointer}.btn.q{background:var(--panel);color:var(--ink)}
+.big{display:flex;gap:10px 24px;flex-wrap:wrap}.big div{flex:1 1 90px}.big b{display:block;font-size:27px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.big span{font-size:14px;color:var(--soft);line-height:1.3;display:block}.bad{color:var(--hot)}
+.rows{display:grid;gap:7px;font-size:14px}.rows>*{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 4.6em;gap:8px;align-items:center;border:0;background:none;padding:0;text-align:left;width:100%}.rows button{cursor:pointer;min-height:26px}.rows i{display:block;height:11px;background:var(--panel);position:relative;border-radius:2px;overflow:hidden}.rows i u{position:absolute;inset:0 auto 0 0;border-radius:2px}.rows b{text-align:right;font-variant-numeric:tabular-nums}
+.list{max-height:290px;overflow:auto;font-size:15px;border-block:1px solid var(--rule)}.list button{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;min-height:44px;cursor:pointer;padding:4px 0;line-height:1.25}.list button:last-child{border:0}.list small{display:block}.dot{width:12px;height:12px;border-radius:50%}
+#tip{background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 13px;font-size:15px;line-height:1.35;margin-top:10px;min-height:42px}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end;background:var(--bg);border-radius:8px;padding:10px 14px;margin-top:10px}#bar .btn{min-width:78px}#bar p{grid-column:1/-1;font-size:14px;line-height:1.35;color:var(--soft)}#bar[hidden]{display:none}
+.arr{fill:var(--sun);stroke:light-dark(#08222e,#04141c);stroke-width:1.4;stroke-linejoin:round;pointer-events:none}
+#tip{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#tt{flex:1 1 260px}#cut{min-height:44px;border:0;border-radius:8px;background:var(--sun);color:#08222e;font-weight:700;padding:0 16px;cursor:pointer}#cut[hidden]{display:none}
+#off{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:15px}#off[hidden]{display:none}#off b{flex-basis:100%}#off button{min-height:44px;border:2px solid var(--hot);border-radius:8px;background:var(--bg);padding:0 12px;cursor:pointer;text-align:left;line-height:1.2}#off button.all{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#chart{display:block;width:100%;height:210px}.sim{font-size:14px;font-weight:650;color:var(--hot)}
+#map text{font-family:inherit;pointer-events:none;paint-order:stroke;stroke:var(--land);stroke-width:3.5px;stroke-linejoin:round;fill:var(--ink)}#map .hit{stroke:#0000;fill:none;stroke-width:14;cursor:pointer}#map [data-k]{cursor:pointer;outline-offset:1px}
+.flow{fill:none;stroke:var(--sun);stroke-linecap:round;stroke-dasharray:1 15;animation:f var(--t) linear infinite;pointer-events:none}@keyframes f{to{stroke-dashoffset:-16}}
+@media(min-width:941px){.g>div{position:sticky;top:12px}}
+@media(max-width:940px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="tool"><div class="w"><nav aria-label="Views"><button data-v="grid">Grid</button><button data-v="access">Access</button><button data-v="day">Typical day</button><button data-v="whatif">What if</button></nav>
+<div class="g"><div><div id="mapbox"><svg id="map" role="group" aria-label="Map of Rwanda’s power grid"></svg><div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div><div id="bar"><button class="btn" id="play">Play</button><label class="r" for="h"><span><span id="bl"></span><b id="ho"></b></span><input type="range" id="h" min="0" max="23" step="1"></label><p>Arrows show which way power flows. Bigger arrows carry more. Simulated, not measured.</p></div><div id="tip"><span id="tt" aria-live="polite"></span><button id="cut" hidden></button></div><div id="off" hidden></div></div>
+<aside>
+<section id="v-grid" style="display:grid;gap:14px"><h2>Where power comes from</h2><p class="s">REG lists 51 supply sources totalling 466.2 MW, but counted only 314.8 MW as available in December 2024. Solid bar: available. Pale bar: installed.</p><div class="rows" id="techs"></div><input type="search" id="q" placeholder="Find a plant or substation" aria-label="Find a plant or substation"><div class="list" id="list"></div><p class="s">Dashed circles are estimated positions for 12 small sources; six of those are known only to district level. Select one to see how far off it could be. Kavumu-Mwange isn’t drawn, because I found no district for it.</p></section>
+<section id="v-access" style="display:grid;gap:14px" hidden><h2>Who still has no electricity</h2><div class="seg" id="acc"><button data-m="none">No power</button><button data-m="grid">On grid</button><button data-m="off">Off grid</button></div><p class="s" id="accnote"></p><div class="rows" id="ranks"></div><p class="s">REG access rates, July 2025. Populations from the 2022 census. People counts multiply a household rate by population, so treat them as estimates.</p></section>
+<section id="v-sim" style="display:grid;gap:15px" hidden><div><h2 id="simh"></h2><p class="sim" style="margin-top:6px">Simulated, not measured</p></div>
+<div class="seg" id="lvl"><button data-p="262">Typical day</button><button data-p="296.9">Record day</button></div>
+<div class="big" id="big"></div>
+<svg id="chart" role="img" aria-label="Supply by source over 24 hours"></svg>
+<div class="rows" id="mix"></div>
+<div id="wi" style="display:grid;gap:12px"><h3>Change the system</h3>
+<label class="r" for="peak"><span>Evening peak demand <b id="po"></b></span><input type="range" id="peak" min="200" max="560" step="1"></label>
+<div class="seg" id="pre"><button data-p="262">Typical</button><button data-p="297">Record</button><button data-p="428">2030 plan</button></div>
+<label class="r" for="hyd"><span>Water for hydro <b id="yo"></b></span><input type="range" id="hyd" min="30" max="100" step="5"></label>
+<label class="r" for="kig"><span>Kigali’s share of demand (assumed) <b id="ko"></b></span><input type="range" id="kig" min="35" max="65" step="1"></label>
+<label class="r" for="line"><span>Cut lines, one after another</span><select id="line"></select></label>
+<label class="r" for="plant"><span>Switch off plants, one after another</span><select id="plant"></select></label>
+<div><h3 style="margin-bottom:4px">Add planned projects</h3><div id="proj"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="n1">Test every line</button><button class="btn q" id="reset">Reset</button></div><div id="n1o" aria-live="polite"></div></div>
+</section></aside></div></div></main>
+<style>
+.band{padding-block:clamp(34px,4.5vw,60px)}.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 44px;margin-top:26px}.find b.n{display:block;font-size:clamp(34px,4.5vw,50px);font-weight:800;line-height:1;margin-bottom:8px;font-variant-numeric:tabular-nums}.find h3{font-size:19px;margin-bottom:5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 48px}.p{background:var(--panel)}ul{margin:12px 0 0;padding-left:19px}li{margin-bottom:8px}
+#val{margin-top:18px;gap:12px}#val>*{grid-template-columns:minmax(0,9.5em) 1fr 6.4em}#val i{height:auto;background:none;display:grid;gap:3px;overflow:visible}#val u{position:static;height:9px;display:block}
+@media(max-width:720px){.find,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="w"><h2>What the model shows</h2><p class="s" style="margin-top:8px">Results depend on the assumptions listed below. They show patterns, not operating limits.</p><div class="find">
+<div><b class="n">0 MW</b><h3>Planned solar adds nothing at the evening peak</h3><p>REG’s plan includes 200 MW of new solar. At the assumed 7 pm peak the sun has set, so without storage a 428 MW peak in 2030 is still short by about 115 MW.</p></div>
+<div><b class="n">71 MW</b><h3>Still missing in 2030 with only the dated projects</h3><p>Nyabarongo II and the small hydros cut the gap to 71 MW. Adding the methane extensions and extra imports, which have no completion date, takes it to about 8 MW.</p></div>
+<div><b class="n">54 MW</b><h3>Lost if the Uganda line fails on a record evening</h3><p>It’s the single most damaging line outage in the model. On a typical evening, the same failure leaves about 19 MW unserved.</p></div>
+<div><b class="n">2.0 million</b><h3>People without any electricity, roughly</h3><p>Gatsibo, Nyagatare and Gisagara have the most. Gatsibo also has the lowest grid connection rate, about 37%.</p></div>
+</div></div></section>
+<section class="band p"><div class="w two"><div><h2>Does it match reality?</h2><p style="margin-top:10px">The model’s typical-day supply mix next to the official mix for 2024/25. The dispatch order and solar output were chosen with this mix in view, so it’s a consistency check, not independent proof.</p><div class="rows" id="val"></div><p class="s" style="margin-top:12px">Dark: official. Blue: model. Share of electricity supplied.</p></div>
+<div><h2>What I had to assume</h2><ul><li><b>Daily shape.</b> No public hourly data was found. The curve puts the evening about a quarter above daytime, and its daily energy matches RURA’s 1,774.7 GWh a year.</li><li><b>Where demand sits.</b> Kigali takes 50%. The rest follows population and grid access by district.</li><li><b>Line limits.</b> 110 MW per 110 kV circuit, 250 MW per 220 kV circuit and one 93.8 MVA transformer at each 220/110 kV link. These are typical or planned values, not REG’s operating limits.</li><li><b>Plant output.</b> REG’s “available” figures, December 2024. New hydro counts at 60% of capacity and other new plants at 95%.</li><li><b>Outages.</b> Cutting a line removes all its circuits. The model ignores voltage, losses along lines and the 30 and 15 kV networks.</li><li><b>Kigoma to Gisagara</b> is drawn but not modelled, because its operating status wasn’t clear.</li></ul></div></div></section>
+<section class="band"><div class="w two"><div><h2>Sources</h2><ul><li><b>Lines and most locations:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL, extracted 28 December 2026. Jabana 1 comes from WRI’s Global Power Plant Database.</li><li><b>Small plants missing from OpenStreetMap:</b> published coordinates where they fall in the right district, otherwise estimates from the river, sector or district. Main sources: World Bank NDC report, REG, plant suppliers and Wikipedia.</li><li><b>Plants, projects and 2030 demand:</b> REG, Least Cost Power Development Plan, December 2024.</li><li><b>Line lengths, used as a check:</b> REG Transmission Plan 2020–2028. Every matched line is within 7%.</li><li><b>Peak and generation:</b> RURA Annual Report 2025/26.</li><li><b>Access:</b> <a href="https://www.reg.rw/what-we-do/access">REG access tables</a>, July 2025. REG’s national rate has since risen from 84.6% to 88.3% (June 2026), without a district split.</li><li><b>Official supply mix:</b> National Energy Compact for Rwanda, Mission 300.</li><li><b>Population:</b> NISR census 2022. <b>Boundaries:</b> geoBoundaries.</li></ul></div>
+<div><h2>Use with care</h2><p style="margin-top:12px">This is an independent project by Gilbert Urinzwenimana, built with Claude. It isn’t affiliated with REG or RURA. Don’t use it for grid operation, investment or safety decisions.</p><p style="margin-top:12px">Data is a fixed snapshot and doesn’t update. REG’s two planning documents were read from saved copies, and the power plan’s original address no longer worked on 28 December 2026.</p><p style="margin-top:12px">Inspired by <a href="https://hillol.de/stromatlas/">StromAtlas</a>, Hillol Sarker Jogesh’s map of Germany’s grid.</p></div></div></section>
+<script>
+/*MODEL*/
+/*PROJ*/
+const DATA=/*DATA*/;
+</script>
+<script>{
+const $=i=>document.getElementById(i),M=makeModel(DATA),B=DATA.B,E=DATA.E;
+const COL={R:'light-dark(#00557f,#3fa9dd)',H:'light-dark(#4aa8d8,#8fd4f5)',X:'light-dark(#5b5bb0,#a6a5f0)',M:'light-dark(#e0701a,#ff9a4d)',P:'light-dark(#7a4a2c,#c08a63)',I:'light-dark(#7d8b93,#b3c1c9)',S:'light-dark(#e3b500,#fad201)',D:'light-dark(#2c2c2c,#dcdcdc)'};
+const ORD=['X','H','M','P','R','I','S','D'];
+const DEF={v:'grid',acc:'none',h:19,peak:262,hyd:100,kig:50,lines:[],plants:[],proj:[],sel:null,lvl:262};let S={...DEF},Z={k:1,x:0,y:0},timer=null;
+const ename=e=>e.v?B[e.a].n.replace(' 220','')+' to '+B[e.b].n.replace(' 220',''):B[e.b].n+' 220/110 kV transformer';
+const f0=x=>Math.round(x).toLocaleString('en'),hh=h=>String(h).padStart(2,'0')+':00';
+const opt=(h,o={})=>S.v!=='whatif'?{h,peak:S.lvl,hyd:1,kigali:.5,line:-1,...o}:{h,peak:S.peak,hyd:S.hyd/100,kigali:S.kig/100,line:-1,lines:S.lines,out:new Set(S.plants),extra:PROJ.filter(p=>S.proj.includes(p.id)).flatMap(p=>p.add),...o};
+let R=null,Dy=[];const calc=()=>{Dy=[...Array(24).keys()].map(h=>M.run(opt(h)));R=Dy[S.h]};
+const sim=()=>S.v==='day'||S.v==='whatif',fl=()=>S.v!=='access';
+// arrowheads along a line, in the direction of flow, skipping spots already taken
+const arrows=(g,mw,used)=>{const q=g.map(px),c=[0];for(let i=1;i<q.length;i++)c.push(c[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const len=c.at(-1);if(len<14)return'';
+ const at=d=>{d=Math.max(0,Math.min(len,d));let i=1;while(i<c.length-1&&c[i]<d)i++;const t=(d-c[i-1])/((c[i]-c[i-1])||1);return[q[i-1][0]+(q[i][0]-q[i-1][0])*t,q[i-1][1]+(q[i][1]-q[i-1][1])*t]};
+ const n=Math.max(1,Math.round(len/80)),z=5+Math.min(6,Math.sqrt(mw)*.62);let o='';for(let i=0;i<n;i++){const d=(i+.5)/n*len,p=at(d),a=at(d-6),b=at(d+6);if(used.some(u=>Math.hypot(u[0]-p[0],u[1]-p[1])<z+u[2]+1))continue;used.push([...p,z]);
+  o+=`<path class="arr" d="M${z} 0L${-z*.8} ${z*.8}L${-z*.35} 0L${-z*.8} ${-z*.8}Z" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI).toFixed(0)})"/>`}return o};
+// map
+const A={a0:-0.985,a1:-2.86,o0:28.83,o1:30.92};let W=600,H=530,K=1;
+const px=p=>[((p[1]-A.o0)*K)*Z.k+Z.x,((A.a0-p[0])*K)*Z.k+Z.y];
+const path=(g,c)=>g.map((p,i)=>{const q=px(p);return(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('')+(c?'Z':'');
+const val=(d,m)=>m==='none'?100-d.t:m==='off'?d.o:d.t-d.o;
+const MX={none:40,off:50,grid:95};
+function map(){if(fl()&&!R)calc();
+ W=$('map').clientWidth||600;K=W/(A.o1-A.o0);H=K*(A.a0-A.a1);$('map').setAttribute('viewBox',`0 0 ${W} ${H}`);$('map').style.height=H+'px';$('map').classList.toggle('z',Z.k>1);
+ let s='',boxes=[];const acc=S.v==='access';
+ for(const d of DATA.D){const q=val(d,S.acc)/MX[S.acc]*100,fill=acc?`color-mix(in oklab,${S.acc==='none'?'var(--hot)':S.acc==='off'?'light-dark(#e3a500,#fad201)':'var(--mv)'} ${Math.min(92,q).toFixed(0)}%,var(--land))`:'var(--land)';
+  s+=`<path d="${d.r.map(r=>path(r,1)).join('')}" style="fill:${fill}" stroke="var(--edge)" stroke-width="${S.sel==='d:'+d.n?3:1}" ${S.sel==='d:'+d.n?'stroke="var(--ink)"':''} ${acc?`data-k="d:${d.n}"`:''}/>`}
+ const op=acc?.28:1;let ln='';
+ for(const x of DATA.X)ln+=`<path d="${path(x.g)}" fill="none" stroke="var(--soft)" stroke-width="1.3" stroke-dasharray="4 4" opacity="${acc?.2:.75}"/>`;
+ E.forEach((e,i)=>{if(!e.v)return;const p=path(e.g),l=sim()?R.load[i]:0,cut=S.v==='whatif'&&S.lines.includes(i),sel=S.sel==='e:'+i;
+  ln+=`<path d="${p}" fill="none" stroke-linejoin="round" stroke="${cut||l>1?'var(--hot)':e.v===220?'var(--hv)':'var(--mv)'}" stroke-width="${(sim()?1.6+Math.min(l,1.3)*5:e.v===220?3.2:2)+(sel?3:0)}" ${cut?'stroke-dasharray="3 7"':''} opacity="${op}"/>`;
+  if(sim()&&!cut&&Math.abs(R.flow[i])>1)ln+=`<path class="flow" d="${path(R.flow[i]>0?e.g:[...e.g].reverse())}" stroke-width="${2+Math.min(l,1)*2}" style="--t:${(2.4-Math.min(l,1)*1.8).toFixed(2)}s"/>`;
+  if(!acc)ln+=`<path class="hit" d="${p}" data-k="e:${i}"/>`});
+ s+=ln;
+ const lab=(p,t,w,sz=13,o=8)=>{const q=px(p),L=t.length*sz*.56;for(const[dx,dy]of[[o,4],[-o-L,4],[-L/2,-o-1],[-L/2,o+12]]){const b=[q[0]+dx,q[1]+dy-sz,q[0]+dx+L,q[1]+dy+3];if(b[0]<2||b[2]>W-2||b[1]<0||b[3]>H||boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))continue;boxes.push(b);return`<text x="${b[0].toFixed(1)}" y="${(q[1]+dy).toFixed(1)}" font-size="${sz}" font-weight="${w}">${t}</text>`}return''};
+ if(acc){for(const d of [...DATA.D].sort((a,b)=>b.pop-a.pop)){const q=px(d.c),L=d.n.length*7.2,b=[q[0]-L/2,q[1]-12,q[0]+L/2,q[1]+4];if(boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))continue;boxes.push(b);s+=`<text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="13" font-weight="600">${d.n}</text>`}}
+ else{for(const k in B)if(!/220$/.test(B[k].n)){const q=px(B[k].p),sh=sim()&&R.L[M.ix[k]]-R.served[M.ix[k]]>.5;s+=`<rect data-k="b:${k}" x="${q[0]-(sh?6:3.5)}" y="${q[1]-(sh?6:3.5)}" width="${sh?12:7}" height="${sh?12:7}" fill="${sh?'var(--hot)':'var(--bg)'}" stroke="${sh?'var(--bg)':'var(--ink)'}" stroke-width="1.5"/>`}
+  const ps=DATA.P.filter(p=>p.p).sort((a,b)=>b.i-a.i);for(const p of ps){const q=px(p.p),off=S.v==='whatif'&&S.plants.includes(p.n);if(off){s+=`<g data-k="p:${p.n}"><circle cx="${q[0]}" cy="${q[1]}" r="10" fill="var(--bg)" stroke="var(--hot)" stroke-width="3"/><path d="M${q[0]-5} ${q[1]-5}l10 10m0-10l-10 10" stroke="var(--hot)" stroke-width="3"/></g>`;continue}const g=sim()?(R.gen[p.n]||0):p.i,r=(sim()?2:2.5)+Math.sqrt(g)*1.55*Math.min(1.3,W/620);boxes.push([q[0]-r*.6,q[1]-r*.6,q[0]+r*.6,q[1]+r*.6]);s+=`<circle data-k="p:${p.n}" cx="${q[0]}" cy="${q[1]}" r="${r.toFixed(1)}" style="fill:${COL[p.t]}" stroke="${p.q&&p.q!=='published'?'var(--ink)':'var(--bg)'}" stroke-width="1.5" ${p.q&&p.q!=='published'?'stroke-dasharray="2.5 2" fill-opacity=".45"':'opacity=".93"'}/>`;
+   if(S.sel==='p:'+p.n&&p.u>1)s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${p.u/111*K*Z.k}" fill="none" stroke="var(--hot)" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"/>`}
+  const used=[];for(const{e,i}of E.map((e,i)=>({e,i})).filter(x=>x.e.v&&Math.abs(R.flow[x.i])>.5&&!(S.v==='whatif'&&S.lines.includes(x.i))).sort((a,b)=>Math.abs(R.flow[b.i])-Math.abs(R.flow[a.i])))s+=arrows(R.flow[i]>0?e.g:[...e.g].reverse(),Math.abs(R.flow[i]),used);
+  for(const[p,t]of[[[-1.935,30.09],'Kigali']])s+=lab(p,t,800,16);
+  const short={'Shema Power Lake Kivu':'Shema Power','Mirama (Uganda)':'Uganda import','Hakan (Mamba)':'Hakan peat','Rusumo share':'Rusumo','Rwamagana (GigaWatt)':'Rwamagana solar','Jabana 2':'Jabana','Mururu II share':'Mururu II'};
+  for(const p of ps.filter(p=>p.i>=8))s+=lab(p.p,short[p.n]||p.n,650,13,5+Math.sqrt(sim()?(R.gen[p.n]||0):p.i)*1.55*Math.min(1.3,W/620));
+  if(Z.k>1.5)for(const k in B)if(!/220$/.test(B[k].n))s+=lab(B[k].p,B[k].n,450,13)}
+ $('map').innerHTML=s}
+const nm=k=>B[k].n.replace(' 220','');
+// a 220/110 kV pair counts as one place
+const place=k=>{const n=nm(k);return Object.keys(B).filter(x=>nm(x)===n)};
+function tip(){let t='';const k=S.sel;if(!k)t=S.v==='access'?'Select a district to see its figures.':'Select a line or plant to switch it off, or a substation to see where its power comes from and goes.';
+ else{const[c,id]=[k[0],k.slice(2)];
+ if(c==='d'){const d=DATA.D.find(d=>d.n===id);t=`${d.n}: ${(d.t-d.o).toFixed(1)}% on grid, ${d.o}% off grid, ${(100-d.t).toFixed(1)}% without power (about ${f0(d.pop*(100-d.t)/1e5)},000 people).`}
+ if(c==='p'){const p=DATA.P.find(p=>p.n===id);t=`${p.n}, ${TECH[p.t].toLowerCase()}: ${p.i} MW installed, ${p.a} MW available, since ${p.y}.`+(S.v==='whatif'&&S.plants.includes(p.n)?' Switched off.'+after():fl()?` Producing ${(R.gen[p.n]||0).toFixed(1)} MW at ${hh(S.h)}.`:'')+(!p.p?' Location not found.':p.q&&p.q!=='published'?` Estimated position, could be off by about ${p.u} km or more. Basis: ${p.w}.`:'')}
+ if(c==='e'){const e=E[+id];t=`${ename(e)}`+(e.v?`: ${e.v} kV, ${e.km} km`:'')+(e.c>1?`, ${e.c} circuits`:'')+'.';if(fl())t+=S.v==='whatif'&&S.lines.includes(+id)?' Cut.'+after():Math.abs(R.flow[id])<.5?` Almost no flow at ${hh(S.h)}.`:` At ${hh(S.h)}: ${f0(Math.abs(R.flow[id]))} MW from ${nm(R.flow[id]>=0?e.a:e.b)} to ${nm(R.flow[id]>=0?e.b:e.a)}, ${f0(R.load[id]*100)}% of its assumed limit.`}
+ if(c==='b'){const b=B[id];t=`${b.n} substation, ${b.v} kV.`;{const pl=place(id),inn=[],out=[];E.forEach((e,j)=>{const A=pl.includes(e.a),Z=pl.includes(e.b);if(A===Z||(S.v==='whatif'&&S.lines.includes(j)))return;const v=A?R.flow[j]:-R.flow[j],o=nm(A?e.b:e.a);if(Math.abs(v)>=.5)(v>0?out:inn).push([Math.abs(v),o])});
+  const L=a=>a.sort((x,y)=>y[0]-x[0]).map(x=>`${x[1]} (${f0(x[0])} MW)`).join(', '),su=x=>pl.reduce((a,k)=>a+x[M.ix[k]],0),use=su(R.served),need=su(R.L),gen=use+su(R.inj);
+  t+=` At ${hh(S.h)}:`+(inn.length?` coming from ${L(inn)};`:'')+(gen>.5?` produced here ${f0(gen)} MW;`:'')+(out.length?` going to ${L(out)};`:'')+` used here ${f0(use)} MW`+(need-use>.05?`, ${(need-use).toFixed(1)} MW unserved.`:'.')}}}
+ $('tt').textContent=t;const c=cuttable();$('cut').hidden=!c;if(c)$('cut').textContent=c.on?(c.e?'Restore this line':'Switch it back on'):(c.e?'Cut this line':'Switch off this plant')}
+// what the button under the map would act on
+function cuttable(){const k=S.sel;if(!k||!fl())return null;const id=k.slice(2),wi=S.v==='whatif';if(k[0]==='e')return{e:1,id:+id,on:wi&&S.lines.includes(+id)};if(k[0]==='p'&&DATA.P.find(p=>p.n===id).a>0)return{e:0,id,on:wi&&S.plants.includes(id)};return null}
+const after=()=>R.short>.05?` The grid is now short by ${f0(Math.max(1,R.short))} MW at ${hh(S.h)}.`:` Everyone on the grid is still served at ${hh(S.h)}`+(R.load.some(x=>x>1)?', but another link is overloaded.':'.')
+// panels
+const bar=(n,v,mx,c,t,v2)=>`<span>${n}</span><i>${v2?`<u style="width:${v2/mx*100}%;background:${c};opacity:.32"></u>`:''}<u style="width:${v/mx*100}%;background:${c}"></u></i><b>${t}</b>`;
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+$('techs').innerHTML=ORD.map(t=>{const p=DATA.P.filter(p=>p.t===t);return[t,sum(p,x=>x.i),sum(p,x=>x.a)]}).sort((a,b)=>b[2]-a[2]).map(([t,i,a])=>`<div>${bar(TECH[t],a,107,COL[t],f0(a)+' / '+f0(i),i)}</div>`).join('');
+function list(){const q=$('q').value.trim().toLowerCase(),it=[...DATA.P.map(p=>({k:'p:'+p.n,n:p.n,s:TECH[p.t]+(!p.p?', not mapped':p.q==='district'?', district only':p.q==='estimated'?', estimated position':''),v:p.i+' MW',c:COL[p.t],w:p.i})).sort((a,b)=>b.w-a.w),...Object.keys(B).filter(k=>!/220$|border/.test(B[k].n)).map(k=>({k:'b:'+k,n:B[k].n,s:'Substation',v:B[k].v+' kV',c:'var(--ink)'}))].filter(x=>(x.n+' '+x.s).toLowerCase().includes(q));
+ $('list').innerHTML=it.map(x=>`<button data-k="${x.k}"><i class="dot" style="background:${x.c}"></i><span>${x.n}<small>${x.s}</small></span><b>${x.v}</b></button>`).join('')||'<p class="s" style="padding:12px 0">No match. Try a shorter name.</p>'}
+function access(){const m=S.acc,c=m==='none'?'var(--hot)':m==='off'?'light-dark(#e3a500,#fad201)':'var(--mv)';
+ $('accnote').textContent={none:'Share of households with neither grid nor off-grid power. Gisagara is worst at 36.6%; Muhanga is lowest at 2.0%.',grid:'Share of households on the national grid. Outside Kigali, connection falls fastest away from the main lines.',off:'Share of households using off-grid systems, mainly solar. It nears half in Gakenke.'}[m].replace(' Outside Kigali, connection falls fastest away from the main lines.',' Gatsibo is lowest, at about 37%.');
+ $('ranks').innerHTML=[...DATA.D].sort((a,b)=>val(b,m)-val(a,m)).map(d=>`<button data-k="d:${d.n}">${bar(d.n,val(d,m),m==='grid'?100:50,c,val(d,m).toFixed(1)+'%')}</button>`).join('')}
+function chart(){const w=$('chart').clientWidth;if(!w)return;const h=210,l=34,b=22,mx=Math.max(300,...Dy.map(r=>r.demand))*1.06,x=i=>l+(w-l-4)*i/24,y=v=>h-b-(h-b-6)*v/mx,bw=(w-l-4)/24;let s='';
+ for(let v=0;v<=mx;v+=100)s+=`<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-5}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
+ Dy.forEach((r,i)=>{let a=0;for(const t of ORD){const v=r.mix[t]||0;if(v<.05)continue;s+=`<rect x="${x(i)}" width="${bw+.4}" y="${y(a+v)}" height="${y(a)-y(a+v)}" style="fill:${COL[t]}"/>`;a+=v}
+  if(r.short>.05)s+=`<rect x="${x(i)+1}" width="${bw-1.6}" y="${y(a+r.short)}" height="${Math.max(2,y(a)-y(a+r.short))}" fill="none" stroke="var(--hot)" stroke-width="1.8"/>`});
+ s+=`<rect x="${x(S.h)}" y="2" width="${bw}" height="${h-b-2}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
+ for(const i of[0,6,12,18])s+=`<text x="${x(i)}" y="${h-5}" font-size="13" fill="var(--soft)">${hh(i)}</text>`;s+=`<text x="${w-3}" y="${h-5}" text-anchor="end" font-size="13" fill="var(--soft)">MW</text>`;
+ $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s}
+function panel(){const wi=S.v==='whatif',ws=Math.max(...Dy.map(r=>r.short)),wh=Dy.findIndex(r=>r.short===ws),un=sum(Dy,r=>r.short);let mi=0;R.load.forEach((v,i)=>{if(v>R.load[mi])mi=i});
+ $('simh').textContent=wi?(ws>.05?`Short by ${f0(Math.max(1,ws))} MW at ${hh(wh)}`:'Everyone on the grid is served'):'One day on the grid';
+ $('lvl').hidden=wi;$('lvl').style.display=wi?'none':'';$('wi').style.display=wi?'grid':'none';
+ $('big').innerHTML=wi?`<div><b class="${R.short>.05?'bad':''}">${f0(R.short)} MW</b><span>unserved at ${hh(S.h)}</span></div><div><b>${f0(un)} MWh</b><span>unserved over the day</span></div><div><b class="${R.load[mi]>1?'bad':''}">${f0(R.load[mi]*100)}%</b><span>busiest link: ${ename(E[mi])}</span></div>`
+ :`<div><b>${f0(R.demand)} MW</b><span>demand at ${hh(S.h)}</span></div><div><b>${f0(R.cap-R.demand)} MW</b><span>supply to spare</span></div><div><b>${f0(R.load[mi]*100)}%</b><span>busiest link: ${ename(E[mi])}</span></div>`;
+ $('mix').innerHTML=ORD.filter(t=>t!=='D'||(R.mix.D||0)>.05).map(t=>`<div>${bar(TECH[t],R.mix[t]||0,Math.max(110,...Object.values(R.mix)),COL[t],f0(R.mix[t]||0)+' MW')}</div>`).join('');
+ $('peak').value=S.peak;$('po').textContent=f0(S.peak)+' MW';$('hyd').value=S.hyd;$('yo').textContent=S.hyd+'%';$('kig').value=S.kig;$('ko').textContent=S.kig+'%';$('line').value=-1;$('plant').value='';for(const o of $('line').options)o.disabled=S.lines.includes(+o.value);for(const o of $('plant').options)o.disabled=S.plants.includes(o.value);
+ document.querySelectorAll('#proj input').forEach(i=>i.checked=S.proj.includes(i.value));document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===Math.round(S.peak)));document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===S.lvl));chart()}
+function draw(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v));for(const[i,on]of[['v-grid',S.v==='grid'],['v-access',S.v==='access'],['v-sim',sim()]]){$(i).hidden=!on;$(i).style.display=on?'grid':'none'}
+ $('bar').hidden=!fl();if(fl()){calc();$('h').value=S.h;$('ho').textContent=hh(S.h);$('bl').textContent=S.v==='whatif'?'Your scenario':S.lvl===262?'Typical day':'Record day'}{const n=S.lines.length+S.plants.length,w=S.v==='whatif'&&n>0;$('off').hidden=!w;if(w)$('off').innerHTML=`<b>Switched off (${n}). Select one to restore it.</b>`+S.lines.map(i=>`<button data-e="${i}">${ename(E[i])} ×</button>`).join('')+S.plants.map(p=>`<button data-p="${p}">${p} ×</button>`).join('')+(n>1?'<button class="all">Restore all</button>':'')}
+ if(sim())panel();if(S.v==='access'){document.querySelectorAll('#acc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.acc));access()}map();tip()}
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
+function view(v,push){if(!['grid','access','day','whatif'].includes(v))v='grid';stop();S.v=v;S.sel=null;if(push&&location.hash.slice(1)!==v)location.hash=v;draw()}
+$('line').innerHTML='<option value="-1">Choose a line to cut</option>'+E.map((e,i)=>[ename(e),i]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
+$('plant').innerHTML='<option value="">Choose a plant to switch off</option>'+DATA.P.filter(p=>p.a>0).sort((a,b)=>b.a-a.a).map(p=>`<option value="${p.n}">${p.n} (${p.a} MW)</option>`).join('');
+$('proj').innerHTML=PROJ.map(p=>`<label class="c" for="pr-${p.id}"><input type="checkbox" id="pr-${p.id}" value="${p.id}"><span>${p.n}<small style="display:block">${p.when}</small></span><b>${p.mw} MW</b></label>`).join('');
+const on=(i,e,f)=>$(i).addEventListener(e,f);
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v,1)});
+addEventListener('hashchange',()=>view(location.hash.slice(1)));
+on('acc','click',e=>{const m=e.target.dataset.m;if(m){S.acc=m;draw()}});on('q','input',list);
+for(const i of['list','ranks'])on(i,'click',e=>{const b=e.target.closest('[data-k]');if(b){S.sel=b.dataset.k;map();tip()}});
+on('lvl','click',e=>{if(e.target.dataset.p){S.lvl=+e.target.dataset.p;draw()}});on('pre','click',e=>{if(e.target.dataset.p){S.peak=+e.target.dataset.p===297?296.9:+e.target.dataset.p;$('n1o').innerHTML='';draw()}});
+for(const[i,k]of[['h','h'],['peak','peak'],['hyd','hyd'],['kig','kig']])on(i,'input',()=>{S[k]=+$(i).value;if(i!=='h')$('n1o').innerHTML='';else stop();draw()});
+on('cut','click',()=>{const c=cuttable();if(!c)return;stop();const k=S.sel;if(S.v!=='whatif'){S.peak=S.lvl;S.v='whatif';if(location.hash!=='#whatif')history.replaceState(null,'','#whatif')}if(c.e)S.lines=c.on?S.lines.filter(x=>x!==c.id):[...S.lines,c.id];else S.plants=c.on?S.plants.filter(x=>x!==c.id):[...S.plants,c.id];S.sel=k;$('n1o').innerHTML='';draw()});
+on('line','input',()=>{const i=+$('line').value;if(i>=0){S.lines=[...S.lines,i];S.sel='e:'+i}$('n1o').innerHTML='';draw()});on('plant','input',()=>{const n=$('plant').value;if(n){S.plants=[...S.plants,n];S.sel='p:'+n}$('n1o').innerHTML='';draw()});
+on('off','click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)S.lines=S.lines.filter(x=>x!==+b.dataset.e);else if(b.dataset.p)S.plants=S.plants.filter(x=>x!==b.dataset.p);else{S.lines=[];S.plants=[]}$('n1o').innerHTML='';draw()});on('proj','change',()=>{S.proj=[...document.querySelectorAll('#proj input:checked')].map(x=>x.value);$('n1o').innerHTML='';draw()});
+on('reset','click',()=>{S={...DEF,v:'whatif',proj:[],lines:[],plants:[]};$('n1o').innerHTML='';draw()});
+on('play','click',()=>{if(timer)return stop();$('play').textContent='Pause';timer=setInterval(()=>{S.h=(S.h+1)%24;draw()},900)});
+on('n1','click',()=>{const b0=M.run(opt(S.h,{line:-1})).short,r=E.map((e,i)=>{const q=M.run(opt(S.h,{line:i}));return{i,s:Math.max(0,q.short-b0),l:Math.max(...q.load)}}).filter(x=>!S.lines.includes(x.i)).sort((a,b)=>b.s-a.s||b.l-a.l),bad=r.filter(x=>x.s>1).length,ov=r.filter(x=>x.s<=1&&x.l>1).length;
+ $('n1o').innerHTML=`<p style="margin-bottom:8px">At ${hh(S.h)}, losing one ${S.lines.length?'more ':''}of ${r.length} links cuts ${b0>.05?'more ':''}supply in ${bad} cases and overloads another link in ${ov} more. ${b0>.05?'Figures are on top of the '+f0(b0)+' MW already unserved. ':''}Worst ones:</p><div class="list">${r.slice(0,10).map(x=>`<button data-l="${x.i}"><i class="dot" style="background:var(--hot)"></i><span>${ename(E[x.i])}<small>${x.l>1?'Overload '+f0(x.l*100)+'%':'No overload'}</small></span><b>${x.s.toFixed(1)} MW</b></button>`).join('')}</div>`});
+on('n1o','click',e=>{const b=e.target.closest('[data-l]');if(b){S.lines=[...S.lines,+b.dataset.l];$('n1o').innerHTML='';S.sel='e:'+b.dataset.l;draw()}});
+// zoom, drag, select
+const zoom=(f,cx=W/2,cy=H/2)=>{const k=Math.min(8,Math.max(1,Z.k*f)),r=k/Z.k;Z={k,x:cx-(cx-Z.x)*r,y:cy-(cy-Z.y)*r};clamp();map()};const clamp=()=>{Z.x=Math.min(0,Math.max(W-W*Z.k,Z.x));Z.y=Math.min(0,Math.max(H-H*Z.k,Z.y))};
+on('zin','click',()=>zoom(1.6));on('zout','click',()=>zoom(1/1.6));let dr=null;
+on('map','pointerdown',e=>{dr={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,m:0,k:e.target.closest('[data-k]')?.dataset.k}});
+addEventListener('pointermove',e=>{if(!dr)return;const a=e.clientX-dr.x,b=e.clientY-dr.y;if(Math.hypot(a,b)>5)dr.m=1;if(dr.m&&Z.k>1){Z.x=dr.zx+a;Z.y=dr.zy+b;clamp();map()}});
+addEventListener('pointerup',()=>{if(dr&&!dr.m){S.sel=dr.k||null;map();tip()}dr=null});addEventListener('pointercancel',()=>dr=null);
+// validation
+{const s0={...S};S.v='day';S.lvl=262;calc();const T=sum(Dy,r=>sum(Object.values(r.mix),x=>x)),sh=t=>sum(Dy,r=>sum(t,k=>r.mix[k]||0))/T*100;
+$('val').innerHTML=[['Lake Kivu methane',33.85,sh(['M'])],['Domestic hydro',31.35,sh(['R','H'])],['Shared hydro',15.8,sh(['X'])],['Peat',9.96,sh(['P'])],['Imports',7.6,sh(['I'])],['Solar',1.13,sh(['S'])],['Diesel and other',.37,sh(['D'])]].map(([n,a,b])=>`<div><span>${n}</span><i><u style="width:${a/38*100}%;background:var(--ink)"></u><u style="width:${Math.max(0,b)/38*100}%;background:var(--mv)"></u></i><b>${a.toFixed(1)} / ${Math.abs(b).toFixed(1)}%</b></div>`).join('');S=s0}
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w!==lw){lw=w;Z={k:1,x:0,y:0};map();if(sim())chart()}});ro.observe($('mapbox'));
+window.claude?.hot?.snapshot?.(()=>({S}));const start=d=>{if(d?.S)S={...DEF,...d.S};list();view(location.hash.slice(1)||S.v)};window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>
